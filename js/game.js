@@ -51,8 +51,10 @@
     beams: [],
     hoverIndex: -1,
     won: false,
+    failed: false,
     paused: false,
     elapsedSec: 0,
+    remainingSec: 120,
     screw: {
       angle: 0,
       velocity: 0,
@@ -102,8 +104,10 @@
     state.beams = [];
     state.hoverIndex = -1;
     state.won = false;
+    state.failed = false;
     state.paused = false;
     state.elapsedSec = 0;
+    state.remainingSec = def.timeLimitSec || 90;
     state.screw.waterCollected = 0;
     state.screw.waterTarget = def.waterTarget || 10;
     state.screw.waterLevel = 0.2;
@@ -138,7 +142,8 @@
     ui.statBuoys.textContent = `${litCount}/${state.buoys.length} · ${state.screw.waterCollected}/${state.screw.waterTarget}💧`;
     ui.statProgress.style.width = `${combinedPct}%`;
     ui.statPrisms.textContent = `${state.prismsLeft}`;
-    ui.statTimer.textContent = formatTime(state.elapsedSec);
+    ui.statTimer.textContent = formatTime(state.remainingSec);
+    ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
 
     const def = window.BEACON_LEVELS[state.levelIndex];
     if (ui.tutorialCard && ui.tutorialText && def) {
@@ -434,9 +439,20 @@
     const dt = Math.min(0.1, (nowMs - lastMs) / 1000);
     lastMs = nowMs;
     const menuOpen = !ui.overlayMenu.classList.contains("hidden");
-    if (!state.paused && !state.won && !menuOpen) {
+    if (!state.paused && !state.won && !state.failed && !menuOpen) {
       state.elapsedSec += dt;
-      ui.statTimer.textContent = formatTime(state.elapsedSec);
+      state.remainingSec = Math.max(0, state.remainingSec - dt);
+      ui.statTimer.textContent = formatTime(state.remainingSec);
+      ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
+
+      if (state.remainingSec <= 0) {
+        state.failed = true;
+        ui.winTitle.textContent = "Time Expired";
+        ui.winStars.textContent = "☆☆☆";
+        ui.winStats.textContent = "The harbor tide shifted before the beacon was ready.";
+        ui.btnNext.style.display = "none";
+        ui.overlayWin.classList.remove("hidden");
+      }
 
       // Update periodic wind gusts (Level 2)
       const w = state.wind;
