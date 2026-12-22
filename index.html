@@ -112,13 +112,25 @@
             <div class="level-cards">
               <button class="level-card" data-level="0">
                 <span class="lc-num">01</span>
-                <span class="lc-title">Harbor Approach</span>
-                <span class="lc-meta">2 Buoys · 2 Prisms</span>
+                <div class="lc-body">
+                  <div class="lc-top">
+                    <span class="lc-title">Harbor Approach</span>
+                    <span class="lc-diff lc-diff-easy">Tutorial · Relaxed</span>
+                  </div>
+                  <span class="lc-desc">Lift 6 water parcels to the Upper Cistern with no hazards.</span>
+                </div>
+                <span class="lc-status">Unlocked</span>
               </button>
-              <button class="level-card" data-level="1">
+              <button class="level-card locked" data-level="1" disabled>
                 <span class="lc-num">02</span>
-                <span class="lc-title">Twin Shoals</span>
-                <span class="lc-meta">3 Buoys · 3 Prisms</span>
+                <div class="lc-body">
+                  <div class="lc-top">
+                    <span class="lc-title">Twin Shoals</span>
+                    <span class="lc-diff lc-diff-hard">Challenging · 60s</span>
+                  </div>
+                  <span class="lc-desc">Navigate moving sea-fog, wind gusts, and 3 harbor buoys.</span>
+                </div>
+                <span id="lc-status-1" class="lc-status">🔒 Locked</span>
               </button>
             </div>
             <button class="btn btn-ghost btn-back" data-back="home">Back</button>

@@ -298,6 +298,64 @@ body {
   color: var(--text-muted);
 }
 
+.lc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lc-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lc-diff {
+  font-size: 0.68rem;
+  font-weight: 650;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.lc-diff-easy {
+  background: rgba(100, 223, 223, 0.16);
+  color: var(--accent-teal);
+}
+
+.lc-diff-hard {
+  background: rgba(255, 138, 101, 0.18);
+  color: #ffab91;
+}
+
+.lc-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.lc-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  white-space: nowrap;
+}
+
+.level-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.level-card.locked:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-subtle);
+}
+
+.level-card.locked .lc-status {
+  color: var(--text-muted);
+}
+
 .stars {
   font-size: 2rem;
   letter-spacing: 0.2rem;

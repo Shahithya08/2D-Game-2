@@ -61,6 +61,7 @@
     won: false,
     failed: false,
     paused: false,
+    unlockedLevels: [true, false],
     elapsedSec: 0,
     remainingSec: 120,
     screw: {
@@ -274,6 +275,16 @@
 
     if (levelComplete) {
       state.won = true;
+      if (state.levelIndex === 0) {
+        state.unlockedLevels[1] = true;
+        const card2 = document.querySelector('.level-card[data-level="1"]');
+        const status2 = document.getElementById("lc-status-1");
+        if (card2) {
+          card2.classList.remove("locked");
+          card2.disabled = false;
+        }
+        if (status2) status2.textContent = "Unlocked";
+      }
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
       const score = computeScore();
       const hasNext = state.levelIndex < window.BEACON_LEVELS.length - 1;
@@ -413,6 +424,7 @@
   document.querySelectorAll(".level-card").forEach((card) => {
     card.addEventListener("click", () => {
       const idx = Number(card.dataset.level);
+      if (!state.unlockedLevels[idx]) return;
       loadLevel(idx);
     });
   });
