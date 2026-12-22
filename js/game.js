@@ -62,6 +62,8 @@
     failed: false,
     paused: false,
     unlockedLevels: [true, false],
+    bestScores: [0, 0],
+    completed: [false, false],
     elapsedSec: 0,
     remainingSec: 120,
     screw: {
@@ -89,6 +91,56 @@
       strength: 0,
     },
   };
+
+  const STORAGE_KEY = "beacon_prism_save_v1";
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          unlockedLevels: state.unlockedLevels,
+          bestScores: state.bestScores,
+          completed: state.completed,
+        })
+      );
+    } catch (_) {}
+  }
+
+  function syncLevelCardsUI() {
+    const card2 = document.querySelector('.level-card[data-level="1"]');
+    const status2 = document.getElementById("lc-status-1");
+    const unlocked = Boolean(state.unlockedLevels[1]);
+    if (card2) {
+      card2.classList.toggle("locked", !unlocked);
+      card2.disabled = !unlocked;
+    }
+    if (status2) {
+      status2.textContent = unlocked ? "Unlocked" : "🔒 Locked";
+    }
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.unlockedLevels)) state.unlockedLevels = data.unlockedLevels;
+      if (Array.isArray(data.bestScores)) state.bestScores = data.bestScores;
+      if (Array.isArray(data.completed)) state.completed = data.completed;
+    } catch (_) {}
+    syncLevelCardsUI();
+  }
+
+  function resetProgress() {
+    state.unlockedLevels = [true, false];
+    state.bestScores = [0, 0];
+    state.completed = [false, false];
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    syncLevelCardsUI();
+  }
 
   function formatTime(sec) {
     const s = Math.floor(sec);
@@ -275,16 +327,14 @@
 
     if (levelComplete) {
       state.won = true;
+      const score = computeScore();
+      state.completed[state.levelIndex] = true;
+      state.bestScores[state.levelIndex] = Math.max(state.bestScores[state.levelIndex] || 0, score);
       if (state.levelIndex === 0) {
         state.unlockedLevels[1] = true;
-        const card2 = document.querySelector('.level-card[data-level="1"]');
-        const status2 = document.getElementById("lc-status-1");
-        if (card2) {
-          card2.classList.remove("locked");
-          card2.disabled = false;
-        }
-        if (status2) status2.textContent = "Unlocked";
       }
+      saveProgress();
+      syncLevelCardsUI();
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
       const score = computeScore();
       const hasNext = state.levelIndex < window.BEACON_LEVELS.length - 1;
@@ -514,10 +564,16 @@
     loadLevel(nextIdx);
   });
 
+  const btnResetProgress = document.getElementById("btn-reset-progress");
+  if (btnResetProgress) {
+    btnResetProgress.addEventListener("click", () => resetProgress());
+  }
+
   window.addEventListener("resize", () => renderer.resize());
 
   // Initialize
   renderer.resize();
+  loadProgress();
   loadLevel(0);
   showMenuView("home");
   ui.overlayMenu.classList.remove("hidden");
