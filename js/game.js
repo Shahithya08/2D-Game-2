@@ -24,6 +24,9 @@
     btnPlay: document.getElementById("btn-play"),
     btnOpenLevels: document.getElementById("btn-open-levels"),
     btnOpenHowto: document.getElementById("btn-open-howto"),
+    tutorialCard: document.getElementById("tutorial-card"),
+    tutorialText: document.getElementById("tutorial-text"),
+    btnSkipTutorial: document.getElementById("btn-skip-tutorial"),
     menuViews: {
       home: document.getElementById("menu-view-home"),
       levels: document.getElementById("menu-view-levels"),
@@ -98,6 +101,7 @@
     state.screw.velocity = 0;
     state.screw.dragging = false;
     state.screw.splashes = [];
+    state.tutorialSkipped = false;
     keysHeld.clear();
     ui.btnPause.textContent = "⏸ Pause";
 
@@ -121,14 +125,21 @@
     ui.statTimer.textContent = formatTime(state.elapsedSec);
 
     const def = window.BEACON_LEVELS[state.levelIndex];
-    const hintBar = document.getElementById("hint-bar");
-    if (hintBar && def) {
-      if (def.isTutorial && state.screw.waterCollected < state.screw.waterTarget) {
-        hintBar.textContent = `Tutorial: Hold W / D / ↑ / → (or drag the screw-pump) to lift ${state.screw.waterTarget} water parcels.`;
-      } else if (def.isTutorial) {
-        hintBar.textContent = "Great! Now click an empty anchor to place a prism and light all buoys.";
+    if (ui.tutorialCard && ui.tutorialText && def) {
+      if (!def.isTutorial || state.tutorialSkipped || state.won) {
+        ui.tutorialCard.classList.add("hidden");
       } else {
-        hintBar.textContent = "Click an empty anchor to place a prism · Click a prism to rotate · Right-click to remove";
+        ui.tutorialCard.classList.remove("hidden");
+        if (state.screw.waterCollected === 0) {
+          ui.tutorialText.innerHTML =
+            '<strong>1. Screw Rotation:</strong> Hold <kbd>W</kbd> <kbd>D</kbd> or <kbd>↑</kbd> <kbd>→</kbd> (or drag the screw-pump) to lift water.';
+        } else if (state.screw.waterCollected < state.screw.waterTarget) {
+          ui.tutorialText.innerHTML =
+            `<strong>2. Cistern Filling:</strong> Keep rotating! Water parcels are rising to fill the Upper Cistern (${state.screw.waterCollected}/${state.screw.waterTarget}).`;
+        } else {
+          ui.tutorialText.innerHTML =
+            '<strong>3. Light the Harbor:</strong> Click an empty anchor node to place a prism, then click it to aim at the buoys.';
+        }
       }
     }
   }
@@ -380,6 +391,10 @@
   ui.btnOpenHowto.addEventListener("click", () => showMenuView("howto"));
   document.querySelectorAll(".btn-back").forEach((btn) => {
     btn.addEventListener("click", () => showMenuView(btn.dataset.back || "home"));
+  });
+  ui.btnSkipTutorial.addEventListener("click", () => {
+    state.tutorialSkipped = true;
+    ui.tutorialCard.classList.add("hidden");
   });
   ui.btnNext.addEventListener("click", () => {
     const nextIdx = (state.levelIndex + 1) % window.BEACON_LEVELS.length;
