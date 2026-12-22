@@ -4,6 +4,7 @@
 (() => {
   const canvas = document.getElementById("game-canvas");
   const renderer = new window.BeaconRenderer(canvas);
+  const audio = new window.BeaconAudio();
 
   const ui = {
     levelLabel: document.getElementById("level-label"),
@@ -18,6 +19,7 @@
     winTitle: document.getElementById("win-title"),
     winStars: document.getElementById("win-stars"),
     winStats: document.getElementById("win-stats"),
+    btnMute: document.getElementById("btn-mute"),
     btnPause: document.getElementById("btn-pause"),
     btnPauseResume: document.getElementById("btn-pause-resume"),
     btnPauseRestart: document.getElementById("btn-pause-restart"),
@@ -280,6 +282,7 @@
       ui.winStars.textContent = stars;
       ui.winStats.textContent = `Upper Cistern filled (${state.screw.waterCollected}/${state.screw.waterTarget}) · Score: ${score} · Time: ${formatTime(state.elapsedSec)}`;
       ui.btnNext.style.display = hasNext ? "inline-block" : "none";
+      audio.playWin();
 
       setTimeout(() => {
         ui.overlayWin.classList.remove("hidden");
@@ -414,6 +417,15 @@
     });
   });
 
+  ui.btnMute.addEventListener("click", () => {
+    const muted = audio.toggleMute();
+    ui.btnMute.textContent = muted ? "🔇" : "🔊";
+  });
+
+  document.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => audio.playClick());
+  });
+
   function togglePause(forceState) {
     if (state.won || state.failed) return;
     state.paused = typeof forceState === "boolean" ? forceState : !state.paused;
@@ -483,6 +495,7 @@
         ui.winStars.textContent = "☆☆☆";
         ui.winStats.textContent = `Reason: Countdown reached 00:00 before completion. Final Score: ${computeScore()}`;
         ui.btnNext.style.display = "none";
+        audio.playFail();
         ui.overlayWin.classList.remove("hidden");
       }
 
@@ -499,6 +512,7 @@
           w.strength = 0;
           w.dir = Math.floor(w.timer / 9.0) % 2 === 0 ? 1 : -1;
         } else {
+          if (w.phase !== "gust") audio.playWindGust();
           w.phase = "gust";
           w.strength = 1;
         }
@@ -513,6 +527,7 @@
       sc.velocity = Math.max(-12, Math.min(12, sc.velocity));
 
       sc.angle += sc.velocity * dt;
+      if (Math.abs(sc.velocity) > 0.6) audio.playScrewTick();
       sc.velocity *= Math.pow(0.15, dt);
 
       const lift = sc.velocity * dt * 0.055;
@@ -550,6 +565,7 @@
             sc.waterCollected = Math.min(sc.waterTarget, sc.waterCollected + 1);
             sc.waterLevel = Math.min(1, 0.2 + (sc.waterCollected / sc.waterTarget) * 0.8);
             sc.splashes.push({ age: 0, maxAge: 0.55 });
+            audio.playWaterCollect();
             updateHUD();
             checkWin();
           } else {
