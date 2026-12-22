@@ -25,6 +25,7 @@
     btnReset: document.getElementById("btn-reset"),
     btnLevelSelect: document.getElementById("btn-level-select"),
     btnReplay: document.getElementById("btn-replay"),
+    btnWinMenu: document.getElementById("btn-win-menu"),
     btnNext: document.getElementById("btn-next"),
     btnPlay: document.getElementById("btn-play"),
     btnOpenLevels: document.getElementById("btn-open-levels"),
@@ -444,6 +445,11 @@
     state.tutorialSkipped = true;
     ui.tutorialCard.classList.add("hidden");
   });
+  ui.btnWinMenu.addEventListener("click", () => {
+    ui.overlayWin.classList.add("hidden");
+    showMenuView("home");
+    ui.overlayMenu.classList.remove("hidden");
+  });
   ui.btnNext.addEventListener("click", () => {
     const nextIdx = (state.levelIndex + 1) % window.BEACON_LEVELS.length;
     loadLevel(nextIdx);
@@ -475,7 +481,7 @@
         state.failed = true;
         ui.winTitle.textContent = "Time Expired";
         ui.winStars.textContent = "☆☆☆";
-        ui.winStats.textContent = "The harbor tide shifted before the beacon was ready.";
+        ui.winStats.textContent = `Reason: Countdown reached 00:00 before completion. Final Score: ${computeScore()}`;
         ui.btnNext.style.display = "none";
         ui.overlayWin.classList.remove("hidden");
       }
