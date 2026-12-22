@@ -349,6 +349,39 @@
   const keysHeld = new Set();
   let justDragged = false;
 
+  canvas.addEventListener("touchstart", (e) => {
+    if (state.paused || state.won || state.failed || e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    const px = touch.clientX - rect.left;
+    const py = touch.clientY - rect.top;
+    const screwX = renderer.width * 0.11;
+    if (Math.abs(px - screwX) < 44 && py > renderer.height * 0.18 && py < renderer.height * 0.84) {
+      state.screw.hovered = true;
+      state.screw.dragging = true;
+      state.screw.lastY = py;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener("touchmove", (e) => {
+    if (!state.screw.dragging || e.touches.length === 0) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const py = e.touches[0].clientY - rect.top;
+    const dy = state.screw.lastY - py;
+    state.screw.lastY = py;
+    state.screw.velocity += dy * 0.14;
+  }, { passive: false });
+
+  canvas.addEventListener("touchend", () => {
+    if (state.screw.dragging) {
+      state.screw.dragging = false;
+      state.screw.hovered = false;
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 60);
+    }
+  });
+
   window.addEventListener("mouseup", () => {
     if (state.screw.dragging) {
       state.screw.dragging = false;
