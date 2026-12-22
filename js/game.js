@@ -50,6 +50,15 @@
     won: false,
     paused: false,
     elapsedSec: 0,
+    screw: {
+      angle: 0,
+      velocity: 0,
+      waterLevel: 0.25,
+      pockets: [0.1, 0.35, 0.6, 0.85],
+      hovered: false,
+      dragging: false,
+      lastY: 0,
+    },
   };
 
   function formatTime(sec) {
@@ -216,7 +225,48 @@
   }
 
   canvas.addEventListener("mousemove", (e) => {
-    state.hoverIndex = getPointerAnchorIndex(e.clientX, e.clientY);
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    if (state.screw.dragging) {
+      const dy = state.screw.lastY - py;
+      state.screw.lastY = py;
+      state.screw.velocity += dy * 0.12;
+      return;
+    }
+
+    const screwX = renderer.width * 0.11;
+    state.screw.hovered = Math.abs(px - screwX) < 34 && py > renderer.height * 0.2 && py < renderer.height * 0.82;
+    state.hoverIndex = state.screw.hovered ? -1 : getPointerAnchorIndex(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (state.paused || state.won) return;
+    if (state.screw.hovered) {
+      const rect = canvas.getBoundingClientRect();
+      state.screw.dragging = true;
+      state.screw.lastY = e.clientY - rect.top;
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    state.screw.dragging = false;
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    if (state.paused || state.won || !state.screw.hovered) return;
+    e.preventDefault();
+    state.screw.velocity += (e.deltaY < 0 ? 1 : -1) * 4.5;
+  }, { passive: false });
+
+  window.addEventListener("keydown", (e) => {
+    if (state.paused || state.won) return;
+    if (e.key === "e" || e.key === "E" || e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      state.screw.velocity += 5.5;
+    } else if (e.key === "q" || e.key === "Q" || e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      state.screw.velocity -= 5.5;
+    }
   });
 
   canvas.addEventListener("mouseleave", () => {
@@ -305,6 +355,25 @@
     if (!state.paused && !state.won && !menuOpen) {
       state.elapsedSec += dt;
       ui.statTimer.textContent = formatTime(state.elapsedSec);
+
+      // Update Archimedes screw-pump rotation & water-lifting
+      const sc = state.screw;
+      sc.angle += sc.velocity * dt;
+      sc.velocity *= Math.pow(0.15, dt); // smooth damping
+      if (Math.abs(sc.velocity) > 0.05) {
+        const lift = sc.velocity * dt * 0.045;
+        sc.pockets = sc.pockets.map((p) => {
+          let next = p + lift;
+          if (next > 1) {
+            next -= 1;
+            sc.waterLevel = Math.min(1, sc.waterLevel + 0.035);
+          } else if (next < 0) {
+            next += 1;
+            sc.waterLevel = Math.max(0.1, sc.waterLevel - 0.02);
+          }
+          return next;
+        });
+      }
     }
     renderer.render(state, nowMs * 0.001);
     requestAnimationFrame(loop);

@@ -57,6 +57,7 @@ class BeaconRenderer {
 
     this._drawOcean(ctx, timeSec);
     this._drawCoastalEnvironment(ctx, state, timeSec);
+    this._drawScrewPump(ctx, state.screw, timeSec);
     this._drawBeams(ctx, state.beams, timeSec);
     this._drawShoals(ctx, state.shoals, timeSec);
     this._drawAnchors(ctx, state.anchors, state.hoverIndex, timeSec);
@@ -105,6 +106,68 @@ class BeaconRenderer {
       ctx.arc(px, py, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
+
+  _drawScrewPump(ctx, screw, timeSec) {
+    if (!screw) return;
+    const x = this.width * 0.11;
+    const yTop = this.height * 0.22;
+    const yBot = this.height * 0.78;
+    const tubeW = Math.max(20, this.minDim() * 0.036);
+    const len = yBot - yTop;
+
+    ctx.save();
+
+    // Outer glass/slate pump housing
+    ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
+    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rising water pockets inside the screw
+    for (const p of screw.pockets) {
+      const py = yBot - p * len;
+      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
+      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating helical screw blades
+    ctx.strokeStyle = "rgba(224, 235, 245, 0.65)";
+    ctx.lineWidth = 2;
+    const turns = 7;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const py = yTop + t * len;
+      const px = x + Math.sin(t * Math.PI * 2 * turns - screw.angle) * (tubeW * 0.36);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Two connected nodes (Upper Cistern & Lower Reservoir)
+    [yTop, yBot].forEach((ny, idx) => {
+      ctx.fillStyle = "#1b344d";
+      ctx.strokeStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, ny, tubeW * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.beginPath();
+      ctx.arc(x, ny, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     ctx.restore();
   }
 
@@ -191,6 +254,68 @@ class BeaconRenderer {
     ctx.restore();
   }
 
+  _drawScrewPump(ctx, screw, timeSec) {
+    if (!screw) return;
+    const x = this.width * 0.11;
+    const yTop = this.height * 0.22;
+    const yBot = this.height * 0.78;
+    const tubeW = Math.max(20, this.minDim() * 0.036);
+    const len = yBot - yTop;
+
+    ctx.save();
+
+    // Outer glass/slate pump housing
+    ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
+    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rising water pockets inside the screw
+    for (const p of screw.pockets) {
+      const py = yBot - p * len;
+      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
+      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating helical screw blades
+    ctx.strokeStyle = "rgba(224, 235, 245, 0.65)";
+    ctx.lineWidth = 2;
+    const turns = 7;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const py = yTop + t * len;
+      const px = x + Math.sin(t * Math.PI * 2 * turns - screw.angle) * (tubeW * 0.36);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Two connected nodes (Upper Cistern & Lower Reservoir)
+    [yTop, yBot].forEach((ny, idx) => {
+      ctx.fillStyle = "#1b344d";
+      ctx.strokeStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, ny, tubeW * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.beginPath();
+      ctx.arc(x, ny, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
   _drawBeams(ctx, beams, timeSec) {
     if (!beams || beams.length === 0) return;
 
@@ -225,6 +350,68 @@ class BeaconRenderer {
       ctx.lineTo(p2.x, p2.y);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  _drawScrewPump(ctx, screw, timeSec) {
+    if (!screw) return;
+    const x = this.width * 0.11;
+    const yTop = this.height * 0.22;
+    const yBot = this.height * 0.78;
+    const tubeW = Math.max(20, this.minDim() * 0.036);
+    const len = yBot - yTop;
+
+    ctx.save();
+
+    // Outer glass/slate pump housing
+    ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
+    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rising water pockets inside the screw
+    for (const p of screw.pockets) {
+      const py = yBot - p * len;
+      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
+      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating helical screw blades
+    ctx.strokeStyle = "rgba(224, 235, 245, 0.65)";
+    ctx.lineWidth = 2;
+    const turns = 7;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const py = yTop + t * len;
+      const px = x + Math.sin(t * Math.PI * 2 * turns - screw.angle) * (tubeW * 0.36);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Two connected nodes (Upper Cistern & Lower Reservoir)
+    [yTop, yBot].forEach((ny, idx) => {
+      ctx.fillStyle = "#1b344d";
+      ctx.strokeStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, ny, tubeW * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.beginPath();
+      ctx.arc(x, ny, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     ctx.restore();
   }
 
@@ -385,6 +572,68 @@ class BeaconRenderer {
     ctx.beginPath();
     ctx.arc(pos.x, pos.y, r * 0.52 + Math.sin(timeSec * 4) * 0.8, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawScrewPump(ctx, screw, timeSec) {
+    if (!screw) return;
+    const x = this.width * 0.11;
+    const yTop = this.height * 0.22;
+    const yBot = this.height * 0.78;
+    const tubeW = Math.max(20, this.minDim() * 0.036);
+    const len = yBot - yTop;
+
+    ctx.save();
+
+    // Outer glass/slate pump housing
+    ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
+    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rising water pockets inside the screw
+    for (const p of screw.pockets) {
+      const py = yBot - p * len;
+      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
+      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating helical screw blades
+    ctx.strokeStyle = "rgba(224, 235, 245, 0.65)";
+    ctx.lineWidth = 2;
+    const turns = 7;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const py = yTop + t * len;
+      const px = x + Math.sin(t * Math.PI * 2 * turns - screw.angle) * (tubeW * 0.36);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Two connected nodes (Upper Cistern & Lower Reservoir)
+    [yTop, yBot].forEach((ny, idx) => {
+      ctx.fillStyle = "#1b344d";
+      ctx.strokeStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, ny, tubeW * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = idx === 0 ? "#ffd166" : "#64dfdf";
+      ctx.beginPath();
+      ctx.arc(x, ny, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
     ctx.restore();
   }
