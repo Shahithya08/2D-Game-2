@@ -579,6 +579,8 @@
 
   let lastMs = performance.now();
   let animTimeSec = 0;
+  let lastDisplayedSec = -1;
+  let lastDisplayedScore = -1;
   function loop(nowMs) {
     const dt = Math.min(0.1, (nowMs - lastMs) / 1000);
     lastMs = nowMs;
@@ -587,9 +589,18 @@
       animTimeSec += dt;
       state.elapsedSec += dt;
       state.remainingSec = Math.max(0, state.remainingSec - dt);
-      ui.statTimer.textContent = formatTime(state.remainingSec);
-      ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
-      ui.statScore.textContent = `${computeScore()}`;
+
+      const secInt = Math.floor(state.remainingSec);
+      const curScore = computeScore();
+      if (secInt !== lastDisplayedSec) {
+        lastDisplayedSec = secInt;
+        ui.statTimer.textContent = formatTime(state.remainingSec);
+        ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
+      }
+      if (curScore !== lastDisplayedScore) {
+        lastDisplayedScore = curScore;
+        ui.statScore.textContent = `${curScore}`;
+      }
 
       if (state.remainingSec <= 0) {
         state.failed = true;
