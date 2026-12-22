@@ -438,10 +438,29 @@
       const lift = sc.velocity * dt * 0.055;
       const gravity = -0.055 * dt; // Gravity pulls water back down when not lifted
       const alignedWithCistern = sc.velocity > 0.35 && Math.cos(sc.angle) > -0.25;
+      const timeSec = nowMs * 0.001;
+
+      for (const fog of state.fogZones || []) {
+        fog.activeHit = false;
+      }
 
       for (let i = sc.parcels.length - 1; i >= 0; i--) {
         const parcel = sc.parcels[i];
         parcel.progress += lift + gravity;
+
+        // Check collision with moving sea-fog refraction bands
+        const pNormX = 0.11;
+        const pNormY = 0.78 - parcel.progress * 0.56;
+        for (const fog of state.fogZones || []) {
+          const fogX = fog.x + Math.sin(timeSec * fog.speed + fog.phase) * 0.04;
+          const dx = (pNormX - fogX) / fog.rx;
+          const dy = (pNormY - fog.y) / fog.ry;
+          if (dx * dx + dy * dy <= 1.0) {
+            fog.activeHit = true;
+            parcel.progress -= 0.08 * dt;
+            sc.velocity *= 0.96;
+          }
+        }
 
         // Collision with Upper Cistern discharge node (requires proper alignment)
         if (parcel.progress >= 1.0) {

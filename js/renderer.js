@@ -120,14 +120,27 @@ class BeaconRenderer {
       const ry = fog.ry * this.height;
 
       const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
-      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
-      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
-      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      if (fog.activeHit) {
+        grad.addColorStop(0, "rgba(255, 138, 101, 0.28)");
+        grad.addColorStop(0.6, "rgba(255, 138, 101, 0.12)");
+        grad.addColorStop(1, "rgba(255, 138, 101, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(165, 205, 230, 0.2)");
+        grad.addColorStop(0.6, "rgba(120, 170, 205, 0.1)");
+        grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      }
 
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle refraction band inside fog
+      ctx.strokeStyle = fog.activeHit ? "rgba(255, 171, 145, 0.4)" : "rgba(180, 225, 255, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx * 0.65, ry * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -326,14 +339,27 @@ class BeaconRenderer {
       const ry = fog.ry * this.height;
 
       const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
-      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
-      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
-      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      if (fog.activeHit) {
+        grad.addColorStop(0, "rgba(255, 138, 101, 0.28)");
+        grad.addColorStop(0.6, "rgba(255, 138, 101, 0.12)");
+        grad.addColorStop(1, "rgba(255, 138, 101, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(165, 205, 230, 0.2)");
+        grad.addColorStop(0.6, "rgba(120, 170, 205, 0.1)");
+        grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      }
 
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle refraction band inside fog
+      ctx.strokeStyle = fog.activeHit ? "rgba(255, 171, 145, 0.4)" : "rgba(180, 225, 255, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx * 0.65, ry * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -471,14 +497,27 @@ class BeaconRenderer {
       const ry = fog.ry * this.height;
 
       const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
-      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
-      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
-      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      if (fog.activeHit) {
+        grad.addColorStop(0, "rgba(255, 138, 101, 0.28)");
+        grad.addColorStop(0.6, "rgba(255, 138, 101, 0.12)");
+        grad.addColorStop(1, "rgba(255, 138, 101, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(165, 205, 230, 0.2)");
+        grad.addColorStop(0.6, "rgba(120, 170, 205, 0.1)");
+        grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      }
 
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle refraction band inside fog
+      ctx.strokeStyle = fog.activeHit ? "rgba(255, 171, 145, 0.4)" : "rgba(180, 225, 255, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx * 0.65, ry * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -740,14 +779,27 @@ class BeaconRenderer {
       const ry = fog.ry * this.height;
 
       const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
-      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
-      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
-      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      if (fog.activeHit) {
+        grad.addColorStop(0, "rgba(255, 138, 101, 0.28)");
+        grad.addColorStop(0.6, "rgba(255, 138, 101, 0.12)");
+        grad.addColorStop(1, "rgba(255, 138, 101, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(165, 205, 230, 0.2)");
+        grad.addColorStop(0.6, "rgba(120, 170, 205, 0.1)");
+        grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+      }
 
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle refraction band inside fog
+      ctx.strokeStyle = fog.activeHit ? "rgba(255, 171, 145, 0.4)" : "rgba(180, 225, 255, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx * 0.65, ry * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
