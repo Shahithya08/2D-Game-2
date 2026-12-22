@@ -13,11 +13,15 @@
     statTimer: document.getElementById("stat-timer"),
     statScore: document.getElementById("stat-score"),
     overlayMenu: document.getElementById("overlay-menu"),
+    overlayPause: document.getElementById("overlay-pause"),
     overlayWin: document.getElementById("overlay-win"),
     winTitle: document.getElementById("win-title"),
     winStars: document.getElementById("win-stars"),
     winStats: document.getElementById("win-stats"),
     btnPause: document.getElementById("btn-pause"),
+    btnPauseResume: document.getElementById("btn-pause-resume"),
+    btnPauseRestart: document.getElementById("btn-pause-restart"),
+    btnPauseMenu: document.getElementById("btn-pause-menu"),
     btnReset: document.getElementById("btn-reset"),
     btnLevelSelect: document.getElementById("btn-level-select"),
     btnReplay: document.getElementById("btn-replay"),
@@ -128,6 +132,7 @@
 
     ui.levelLabel.textContent = `Level ${def.id} · ${def.name}`;
     ui.overlayMenu.classList.add("hidden");
+    ui.overlayPause.classList.add("hidden");
     ui.overlayWin.classList.add("hidden");
 
     recomputeBeams();
@@ -408,10 +413,20 @@
     });
   });
 
-  ui.btnPause.addEventListener("click", () => {
-    if (state.won) return;
-    state.paused = !state.paused;
+  function togglePause(forceState) {
+    if (state.won || state.failed) return;
+    state.paused = typeof forceState === "boolean" ? forceState : !state.paused;
     ui.btnPause.textContent = state.paused ? "▶ Resume" : "⏸ Pause";
+    ui.overlayPause.classList.toggle("hidden", !state.paused);
+  }
+
+  ui.btnPause.addEventListener("click", () => togglePause());
+  ui.btnPauseResume.addEventListener("click", () => togglePause(false));
+  ui.btnPauseRestart.addEventListener("click", () => loadLevel(state.levelIndex));
+  ui.btnPauseMenu.addEventListener("click", () => {
+    togglePause(false);
+    showMenuView("home");
+    ui.overlayMenu.classList.remove("hidden");
   });
   ui.btnReset.addEventListener("click", () => loadLevel(state.levelIndex));
   ui.btnReplay.addEventListener("click", () => loadLevel(state.levelIndex));
@@ -443,11 +458,13 @@
   ui.overlayMenu.classList.remove("hidden");
 
   let lastMs = performance.now();
+  let animTimeSec = 0;
   function loop(nowMs) {
     const dt = Math.min(0.1, (nowMs - lastMs) / 1000);
     lastMs = nowMs;
     const menuOpen = !ui.overlayMenu.classList.contains("hidden");
     if (!state.paused && !state.won && !state.failed && !menuOpen) {
+      animTimeSec += dt;
       state.elapsedSec += dt;
       state.remainingSec = Math.max(0, state.remainingSec - dt);
       ui.statTimer.textContent = formatTime(state.remainingSec);
@@ -495,7 +512,7 @@
       const lift = sc.velocity * dt * 0.055;
       const gravity = -0.055 * dt; // Gravity pulls water back down when not lifted
       const alignedWithCistern = sc.velocity > 0.35 && Math.cos(sc.angle) > -0.25;
-      const timeSec = nowMs * 0.001;
+      const timeSec = animTimeSec;
 
       for (const fog of state.fogZones || []) {
         fog.activeHit = false;
@@ -554,7 +571,7 @@
         }
       }
     }
-    renderer.render(state, nowMs * 0.001);
+    renderer.render(state, animTimeSec);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
