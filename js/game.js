@@ -229,17 +229,21 @@
 
   function checkWin() {
     if (state.won) return;
+    const def = window.BEACON_LEVELS[state.levelIndex];
     const buoysLit = state.buoys.length > 0 && state.buoys.every((b) => b.lit);
     const waterDone = state.screw.waterCollected >= state.screw.waterTarget;
-    if (buoysLit && waterDone) {
+    const levelComplete = def && def.isTutorial ? waterDone : buoysLit && waterDone;
+
+    if (levelComplete) {
       state.won = true;
-      const def = window.BEACON_LEVELS[state.levelIndex];
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
+      const timeBonus = Math.max(0, Math.round(500 - state.elapsedSec * 5));
+      const score = 1000 + timeBonus + state.screw.waterCollected * 50;
       const hasNext = state.levelIndex < window.BEACON_LEVELS.length - 1;
 
       ui.winTitle.textContent = hasNext ? `Level ${def.id} Complete` : "All Harbors Illuminated!";
       ui.winStars.textContent = stars;
-      ui.winStats.textContent = `Completed in ${state.moves} moves (Par ${def.parMoves}).`;
+      ui.winStats.textContent = `Upper Cistern filled (${state.screw.waterCollected}/${state.screw.waterTarget}) · Score: ${score} · Time: ${formatTime(state.elapsedSec)}`;
       ui.btnNext.style.display = hasNext ? "inline-block" : "none";
 
       setTimeout(() => {
@@ -445,6 +449,7 @@
             sc.waterLevel = Math.min(1, 0.2 + (sc.waterCollected / sc.waterTarget) * 0.8);
             sc.splashes.push({ age: 0, maxAge: 0.55 });
             updateHUD();
+            checkWin();
           } else {
             parcel.progress = 0.98;
           }
