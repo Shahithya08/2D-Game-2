@@ -418,7 +418,7 @@
       state.elapsedSec += dt;
       ui.statTimer.textContent = formatTime(state.elapsedSec);
 
-      // Update Archimedes screw-pump rotation & water parcels
+      // Update Archimedes screw-pump rotation & water physics (gravity, flow, alignment)
       const sc = state.screw;
       const forward = keysHeld.has("d") || keysHeld.has("w") || keysHeld.has("arrowright") || keysHeld.has("arrowup");
       const reverse = keysHeld.has("a") || keysHeld.has("s") || keysHeld.has("arrowleft") || keysHeld.has("arrowdown");
@@ -429,26 +429,33 @@
       sc.angle += sc.velocity * dt;
       sc.velocity *= Math.pow(0.15, dt);
 
-      if (Math.abs(sc.velocity) > 0.05) {
-        const lift = sc.velocity * dt * 0.055;
-        for (let i = sc.parcels.length - 1; i >= 0; i--) {
-          const parcel = sc.parcels[i];
-          parcel.progress += lift;
+      const lift = sc.velocity * dt * 0.055;
+      const gravity = -0.055 * dt; // Gravity pulls water back down when not lifted
+      const alignedWithCistern = sc.velocity > 0.35 && Math.cos(sc.angle) > -0.25;
 
-          // Collision with Upper Cistern discharge node
-          if (parcel.progress >= 1.0) {
+      for (let i = sc.parcels.length - 1; i >= 0; i--) {
+        const parcel = sc.parcels[i];
+        parcel.progress += lift + gravity;
+
+        // Collision with Upper Cistern discharge node (requires proper alignment)
+        if (parcel.progress >= 1.0) {
+          if (alignedWithCistern) {
             sc.parcels.splice(i, 1);
             sc.waterCollected = Math.min(sc.waterTarget, sc.waterCollected + 1);
             sc.waterLevel = Math.min(1, 0.2 + (sc.waterCollected / sc.waterTarget) * 0.8);
             sc.splashes.push({ age: 0, maxAge: 0.55 });
             updateHUD();
-          } else if (parcel.progress < 0) {
-            parcel.progress = 0;
+          } else {
+            parcel.progress = 0.98;
           }
+        } else if (parcel.progress < 0) {
+          parcel.progress = 0;
         }
+      }
 
-        // Spawn new water parcel at Lower Reservoir intake when rotating forward
-        sc.spawnTimer += Math.max(0, lift);
+      // Spawn new water parcel at Lower Reservoir intake when rotating forward
+      if (lift > 0) {
+        sc.spawnTimer += lift;
         if (sc.spawnTimer >= 0.26 && sc.parcels.length < 6) {
           sc.spawnTimer = 0;
           sc.parcels.push({ progress: 0.02, radius: 5.5 });
