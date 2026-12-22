@@ -88,6 +88,8 @@
     state.prismsLeft = def.prismBudget;
     state.lighthouse = { ...def.lighthouse };
     state.shoals = def.shoals.map((s) => ({ ...s }));
+    state.extraPlatforms = (def.extraPlatforms || []).map((p) => ({ ...p }));
+    state.fogZones = (def.fogZones || []).map((f) => ({ ...f }));
     state.buoys = def.buoys.map((b) => ({ ...b, lit: false }));
     state.anchors = def.anchors.map((a) => ({ ...a, lit: false }));
     state.beams = [];

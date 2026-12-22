@@ -30,6 +30,7 @@ window.BEACON_LEVELS = [
   {
     id: 2,
     name: "Twin Shoals",
+    waterTarget: 10,
     parMoves: 6,
     prismBudget: 3,
     lighthouse: {
@@ -40,6 +41,15 @@ window.BEACON_LEVELS = [
     shoals: [
       { x: 0.44, y: 0.75, r: 0.075 },
       { x: 0.56, y: 0.40, r: 0.085 },
+    ],
+    extraPlatforms: [
+      { x: 0.28, y: 0.22, w: 0.08, h: 0.08 },
+      { x: 0.78, y: 0.22, w: 0.08, h: 0.08 },
+      { x: 0.52, y: 0.58, w: 0.09, h: 0.07 },
+    ],
+    fogZones: [
+      { x: 0.40, y: 0.34, rx: 0.13, ry: 0.06, speed: 0.45, phase: 0 },
+      { x: 0.66, y: 0.54, rx: 0.14, ry: 0.065, speed: 0.35, phase: 2.1 },
     ],
     buoys: [
       { x: 0.28, y: 0.45, label: "West Channel" },

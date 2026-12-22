@@ -60,6 +60,7 @@ class BeaconRenderer {
     this._drawScrewPump(ctx, state.screw, timeSec);
     this._drawBeams(ctx, state.beams, timeSec);
     this._drawShoals(ctx, state.shoals, timeSec);
+    this._drawFogZones(ctx, state.fogZones, timeSec);
     this._drawAnchors(ctx, state.anchors, state.hoverIndex, timeSec);
     this._drawBuoys(ctx, state.buoys, timeSec);
     this._drawLighthouse(ctx, state.lighthouse, timeSec);
@@ -104,6 +105,28 @@ class BeaconRenderer {
       ctx.fillStyle = `rgba(180, 225, 255, ${p.alpha})`;
       ctx.beginPath();
       ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawFogZones(ctx, fogZones, timeSec) {
+    if (!fogZones || fogZones.length === 0) return;
+    ctx.save();
+    for (const fog of fogZones) {
+      const driftX = Math.sin(timeSec * fog.speed + fog.phase) * 0.04;
+      const pos = this.toPx(fog.x + driftX, fog.y);
+      const rx = fog.rx * this.width;
+      const ry = fog.ry * this.height;
+
+      const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
+      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
+      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
+      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -241,6 +264,21 @@ class BeaconRenderer {
     ctx.fill();
     ctx.stroke();
 
+    // Additional level-specific coastal platforms
+    if (state.extraPlatforms) {
+      for (const plat of state.extraPlatforms) {
+        const p = this.toPx(plat.x, plat.y);
+        const pw = plat.w * w;
+        const ph = plat.h * h;
+        ctx.fillStyle = "rgba(20, 38, 58, 0.82)";
+        ctx.strokeStyle = "rgba(148, 197, 232, 0.2)";
+        ctx.beginPath();
+        ctx.roundRect(p.x - pw * 0.5, p.y - ph * 0.5, pw, ph, 10);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
     // Upper Cistern (top-left elevated basin)
     const ucX = w * 0.06;
     const ucY = h * 0.14;
@@ -275,6 +313,28 @@ class BeaconRenderer {
     ctx.roundRect(lrX + 6, lrY + 10, lrW - 12, lrH - 16, 6);
     ctx.fill();
 
+    ctx.restore();
+  }
+
+  _drawFogZones(ctx, fogZones, timeSec) {
+    if (!fogZones || fogZones.length === 0) return;
+    ctx.save();
+    for (const fog of fogZones) {
+      const driftX = Math.sin(timeSec * fog.speed + fog.phase) * 0.04;
+      const pos = this.toPx(fog.x + driftX, fog.y);
+      const rx = fog.rx * this.width;
+      const ry = fog.ry * this.height;
+
+      const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
+      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
+      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
+      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -397,6 +457,28 @@ class BeaconRenderer {
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawFogZones(ctx, fogZones, timeSec) {
+    if (!fogZones || fogZones.length === 0) return;
+    ctx.save();
+    for (const fog of fogZones) {
+      const driftX = Math.sin(timeSec * fog.speed + fog.phase) * 0.04;
+      const pos = this.toPx(fog.x + driftX, fog.y);
+      const rx = fog.rx * this.width;
+      const ry = fog.ry * this.height;
+
+      const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
+      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
+      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
+      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -645,6 +727,28 @@ class BeaconRenderer {
     ctx.arc(pos.x, pos.y, r * 0.52 + Math.sin(timeSec * 4) * 0.8, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.restore();
+  }
+
+  _drawFogZones(ctx, fogZones, timeSec) {
+    if (!fogZones || fogZones.length === 0) return;
+    ctx.save();
+    for (const fog of fogZones) {
+      const driftX = Math.sin(timeSec * fog.speed + fog.phase) * 0.04;
+      const pos = this.toPx(fog.x + driftX, fog.y);
+      const rx = fog.rx * this.width;
+      const ry = fog.ry * this.height;
+
+      const grad = ctx.createRadialGradient(pos.x, pos.y, rx * 0.1, pos.x, pos.y, rx);
+      grad.addColorStop(0, "rgba(165, 205, 230, 0.18)");
+      grad.addColorStop(0.6, "rgba(120, 170, 205, 0.09)");
+      grad.addColorStop(1, "rgba(120, 170, 205, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
