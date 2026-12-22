@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beacon Prism — Coastal Strategy</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="brand-icon" aria-hidden="true">◈</span>
+        <div class="brand-text">
+          <h1>Beacon Prism</h1>
+          <span id="level-label" class="level-label">Level 1 · Harbor Approach</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Buoys</span>
+          <span id="stat-buoys" class="stat-value">0 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Prisms</span>
+          <span id="stat-prisms" class="stat-value">2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Moves</span>
+          <span id="stat-moves" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-level-select" class="btn btn-ghost" title="Select Level">Levels</button>
+        <button id="btn-reset" class="btn btn-ghost" title="Reset Level">Reset</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" aria-label="Beacon Prism game board"></canvas>
+
+      <div id="hint-bar" class="hint-bar">
+        Click an empty anchor to place a prism · Click a prism to rotate · Right-click to remove
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="overlay-menu" class="overlay">
+        <div class="menu-backdrop" aria-hidden="true">
+          <div class="sky-stars"></div>
+          <div class="lighthouse-scene">
+            <div class="beam-sweep"></div>
+            <svg class="lighthouse-svg" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 240 Q55 224 110 236 T220 232 L220 260 L0 260 Z" fill="#091728" />
+              <path d="M40 236 L82 212 L138 214 L182 238 Z" fill="#10253d" />
+              <polygon points="97,214 103,108 117,108 123,214" fill="#d9e4ee" />
+              <polygon points="99,180 121,180 120,162 100,162" fill="#233b54" />
+              <polygon points="101,142 119,142 118,126 102,126" fill="#233b54" />
+              <rect x="99" y="102" width="22" height="6" rx="2" fill="#233b54" />
+              <rect x="103" y="86" width="14" height="16" rx="2" fill="#ffd166" />
+              <polygon points="100,86 110,74 120,86" fill="#233b54" />
+            </svg>
+          </div>
+          <div class="ocean-waves">
+            <div class="wave wave-1"></div>
+            <div class="wave wave-2"></div>
+          </div>
+        </div>
+
+        <div class="modal menu-modal">
+          <!-- Home View -->
+          <div id="menu-view-home" class="menu-view">
+            <div class="modal-badge">Coastal Light Strategy</div>
+            <h2 class="menu-title">Beacon Prism</h2>
+            <p class="modal-desc">
+              Guide the lighthouse beam across dark waters. Place and rotate prism relays to illuminate every harbor buoy.
+            </p>
+            <div class="menu-actions">
+              <button id="btn-play" class="btn btn-primary btn-lg">Play</button>
+              <button id="btn-open-levels" class="btn btn-ghost btn-lg">Level Selection</button>
+              <button id="btn-open-howto" class="btn btn-ghost btn-lg">How to Play</button>
+            </div>
+          </div>
+
+          <!-- Level Selection View -->
+          <div id="menu-view-levels" class="menu-view hidden">
+            <div class="modal-badge">Select Harbor</div>
+            <h3>Level Selection</h3>
+            <div class="level-cards">
+              <button class="level-card" data-level="0">
+                <span class="lc-num">01</span>
+                <span class="lc-title">Harbor Approach</span>
+                <span class="lc-meta">2 Buoys · 2 Prisms</span>
+              </button>
+              <button class="level-card" data-level="1">
+                <span class="lc-num">02</span>
+                <span class="lc-title">Twin Shoals</span>
+                <span class="lc-meta">3 Buoys · 3 Prisms</span>
+              </button>
+            </div>
+            <button class="btn btn-ghost btn-back" data-back="home">Back</button>
+          </div>
+
+          <!-- How to Play View -->
+          <div id="menu-view-howto" class="menu-view hidden">
+            <div class="modal-badge">Field Guide</div>
+            <h3>How to Play</h3>
+            <ul class="howto-list">
+              <li><strong>Place a Prism:</strong> Click any dashed teal anchor node to deploy a prism relay.</li>
+              <li><strong>Rotate Beam:</strong> Click a placed prism to rotate its beam in 45° steps.</li>
+              <li><strong>Remove Prism:</strong> Right-click a prism to return it to your inventory.</li>
+              <li><strong>Win Condition:</strong> Illuminate every harbor buoy simultaneously while avoiding rocky shoals.</li>
+            </ul>
+            <button class="btn btn-ghost btn-back" data-back="home">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="overlay-win" class="overlay hidden">
+        <div class="modal">
+          <div class="modal-badge">Harbor Illuminated</div>
+          <h2 id="win-title">Level Complete</h2>
+          <div id="win-stars" class="stars" aria-label="Rating">★★★</div>
+          <p id="win-stats" class="modal-desc">Completed in 4 moves.</p>
+          <div class="modal-actions">
+            <button id="btn-replay" class="btn btn-ghost">Replay</button>
+            <button id="btn-next" class="btn btn-primary">Next Level</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
