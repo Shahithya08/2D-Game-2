@@ -70,6 +70,13 @@
       dragging: false,
       lastY: 0,
     },
+    wind: {
+      enabled: false,
+      timer: 0,
+      phase: "calm", // "calm" | "warning" | "gust"
+      dir: 1,
+      strength: 0,
+    },
   };
 
   function formatTime(sec) {
@@ -104,6 +111,13 @@
     state.screw.dragging = false;
     state.screw.splashes = [];
     state.tutorialSkipped = false;
+    state.wind = {
+      enabled: Boolean(def.hasWind),
+      timer: 0,
+      phase: "calm",
+      dir: 1,
+      strength: 0,
+    };
     keysHeld.clear();
     ui.btnPause.textContent = "⏸ Pause";
 
@@ -423,6 +437,24 @@
     if (!state.paused && !state.won && !menuOpen) {
       state.elapsedSec += dt;
       ui.statTimer.textContent = formatTime(state.elapsedSec);
+
+      // Update periodic wind gusts (Level 2)
+      const w = state.wind;
+      if (w.enabled) {
+        w.timer += dt;
+        const cycle = w.timer % 9.0;
+        if (cycle < 5.0) {
+          w.phase = "calm";
+          w.strength = 0;
+        } else if (cycle < 6.5) {
+          w.phase = "warning";
+          w.strength = 0;
+          w.dir = Math.floor(w.timer / 9.0) % 2 === 0 ? 1 : -1;
+        } else {
+          w.phase = "gust";
+          w.strength = 1;
+        }
+      }
 
       // Update Archimedes screw-pump rotation & water physics (gravity, flow, alignment)
       const sc = state.screw;

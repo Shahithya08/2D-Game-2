@@ -30,6 +30,7 @@ window.BEACON_LEVELS = [
   {
     id: 2,
     name: "Twin Shoals",
+    hasWind: true,
     waterTarget: 10,
     parMoves: 6,
     prismBudget: 3,

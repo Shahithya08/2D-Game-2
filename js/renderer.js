@@ -64,6 +64,7 @@ class BeaconRenderer {
     this._drawAnchors(ctx, state.anchors, state.hoverIndex, timeSec);
     this._drawBuoys(ctx, state.buoys, timeSec);
     this._drawLighthouse(ctx, state.lighthouse, timeSec);
+    this._drawWind(ctx, state.wind, timeSec);
   }
 
   _drawOcean(ctx, timeSec) {
@@ -887,6 +888,46 @@ class BeaconRenderer {
       ctx.fill();
     });
 
+    ctx.restore();
+  }
+
+  _drawWind(ctx, wind, timeSec) {
+    if (!wind || !wind.enabled || wind.phase === "calm") return;
+    ctx.save();
+
+    // Wind direction indicator badge (top-right)
+    const bx = this.width - 148;
+    const by = 18;
+    const isWarn = wind.phase === "warning";
+    ctx.fillStyle = isWarn ? "rgba(255, 209, 102, 0.18)" : "rgba(100, 223, 223, 0.18)";
+    ctx.strokeStyle = isWarn ? "rgba(255, 209, 102, 0.65)" : "rgba(100, 223, 223, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, 130, 28, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isWarn ? "#ffd166" : "#e0fbfc";
+    ctx.font = "600 12px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const arrow = wind.dir > 0 ? "→" : "←";
+    ctx.fillText(isWarn ? `⚠ Gust Soon ${arrow}` : `💨 Wind Gust ${arrow}`, bx + 65, by + 14);
+
+    // Sweeping wind streak particles during active gust
+    if (wind.phase === "gust") {
+      ctx.strokeStyle = "rgba(224, 251, 252, 0.22)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 10; i++) {
+        const y = ((i * 0.09 + 0.12) % 0.85) * this.height;
+        const speed = 420 * wind.dir;
+        const x = (((timeSec * speed + i * 190) % (this.width + 200)) + this.width + 200) % (this.width + 200) - 100;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 75 * wind.dir, y);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 }
