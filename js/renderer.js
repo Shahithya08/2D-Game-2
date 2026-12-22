@@ -120,9 +120,14 @@ class BeaconRenderer {
     ctx.save();
 
     // Outer glass/slate pump housing
+    const isActive = screw.dragging || Math.abs(screw.velocity) > 0.25;
     ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
-    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
-    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.strokeStyle = isActive
+      ? "#ffd166"
+      : screw.hovered
+        ? "rgba(100, 223, 223, 0.75)"
+        : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = isActive || screw.hovered ? 2.2 : 1.5;
     ctx.beginPath();
     ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
     ctx.fill();
@@ -284,9 +289,14 @@ class BeaconRenderer {
     ctx.save();
 
     // Outer glass/slate pump housing
+    const isActive = screw.dragging || Math.abs(screw.velocity) > 0.25;
     ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
-    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
-    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.strokeStyle = isActive
+      ? "#ffd166"
+      : screw.hovered
+        ? "rgba(100, 223, 223, 0.75)"
+        : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = isActive || screw.hovered ? 2.2 : 1.5;
     ctx.beginPath();
     ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
     ctx.fill();
@@ -402,9 +412,14 @@ class BeaconRenderer {
     ctx.save();
 
     // Outer glass/slate pump housing
+    const isActive = screw.dragging || Math.abs(screw.velocity) > 0.25;
     ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
-    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
-    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.strokeStyle = isActive
+      ? "#ffd166"
+      : screw.hovered
+        ? "rgba(100, 223, 223, 0.75)"
+        : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = isActive || screw.hovered ? 2.2 : 1.5;
     ctx.beginPath();
     ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
     ctx.fill();
@@ -644,9 +659,14 @@ class BeaconRenderer {
     ctx.save();
 
     // Outer glass/slate pump housing
+    const isActive = screw.dragging || Math.abs(screw.velocity) > 0.25;
     ctx.fillStyle = "rgba(12, 26, 44, 0.85)";
-    ctx.strokeStyle = screw.hovered ? "rgba(100, 223, 223, 0.75)" : "rgba(148, 197, 232, 0.32)";
-    ctx.lineWidth = screw.hovered ? 2 : 1.5;
+    ctx.strokeStyle = isActive
+      ? "#ffd166"
+      : screw.hovered
+        ? "rgba(100, 223, 223, 0.75)"
+        : "rgba(148, 197, 232, 0.32)";
+    ctx.lineWidth = isActive || screw.hovered ? 2.2 : 1.5;
     ctx.beginPath();
     ctx.roundRect(x - tubeW * 0.5, yTop, tubeW, len, tubeW * 0.45);
     ctx.fill();

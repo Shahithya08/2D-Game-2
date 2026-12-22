@@ -94,7 +94,10 @@
     state.elapsedSec = 0;
     state.screw.waterCollected = 0;
     state.screw.waterLevel = 0.2;
+    state.screw.velocity = 0;
+    state.screw.dragging = false;
     state.screw.splashes = [];
+    keysHeld.clear();
     ui.btnPause.textContent = "⏸ Pause";
 
     ui.levelLabel.textContent = `Level ${def.id} · ${def.name}`;
@@ -264,23 +267,38 @@
     }
   });
 
+  const keysHeld = new Set();
+  let justDragged = false;
+
   window.addEventListener("mouseup", () => {
+    if (state.screw.dragging) {
+      state.screw.dragging = false;
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 50);
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    keysHeld.clear();
     state.screw.dragging = false;
   });
 
   canvas.addEventListener("wheel", (e) => {
-    if (state.paused || state.won || !state.screw.hovered) return;
+    const menuOpen = !ui.overlayMenu.classList.contains("hidden");
+    if (state.paused || state.won || menuOpen || !state.screw.hovered) return;
     e.preventDefault();
     state.screw.velocity += (e.deltaY < 0 ? 1 : -1) * 4.5;
   }, { passive: false });
 
   window.addEventListener("keydown", (e) => {
-    if (state.paused || state.won) return;
-    if (e.key === "e" || e.key === "E" || e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-      state.screw.velocity += 5.5;
-    } else if (e.key === "q" || e.key === "Q" || e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-      state.screw.velocity -= 5.5;
+    const k = e.key.toLowerCase();
+    if (["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(k)) {
+      keysHeld.add(k);
     }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    keysHeld.delete(e.key.toLowerCase());
   });
 
   canvas.addEventListener("mouseleave", () => {
@@ -288,7 +306,7 @@
   });
 
   canvas.addEventListener("click", (e) => {
-    if (state.won) return;
+    if (state.won || state.paused || justDragged || state.screw.hovered) return;
     const idx = getPointerAnchorIndex(e.clientX, e.clientY);
     if (idx === -1) return;
 
@@ -372,6 +390,12 @@
 
       // Update Archimedes screw-pump rotation & water parcels
       const sc = state.screw;
+      const forward = keysHeld.has("d") || keysHeld.has("w") || keysHeld.has("arrowright") || keysHeld.has("arrowup");
+      const reverse = keysHeld.has("a") || keysHeld.has("s") || keysHeld.has("arrowleft") || keysHeld.has("arrowdown");
+      if (forward) sc.velocity += 18 * dt;
+      if (reverse) sc.velocity -= 18 * dt;
+      sc.velocity = Math.max(-12, Math.min(12, sc.velocity));
+
       sc.angle += sc.velocity * dt;
       sc.velocity *= Math.pow(0.15, dt);
 
