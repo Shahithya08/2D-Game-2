@@ -141,12 +141,27 @@
             <div class="modal-badge">Field Guide</div>
             <h3>How to Play</h3>
             <ul class="howto-list">
-              <li><strong>Place a Prism:</strong> Click any dashed teal anchor node to deploy a prism relay.</li>
-              <li><strong>Rotate Beam:</strong> Click a placed prism to rotate its beam in 45° steps.</li>
-              <li><strong>Remove Prism:</strong> Right-click a prism to return it to your inventory.</li>
-              <li><strong>Win Condition:</strong> Illuminate every harbor buoy simultaneously while avoiding rocky shoals.</li>
+              <li>
+                <span class="howto-icon" aria-hidden="true">🌀</span>
+                <div><strong>Screw-Pump Rotation:</strong> Hold <kbd>W</kbd> <kbd>D</kbd> / <kbd>↑</kbd> <kbd>→</kbd> or drag the screw-pump to lift water.</div>
+              </li>
+              <li>
+                <span class="howto-icon" aria-hidden="true">💧</span>
+                <div><strong>Water Collection:</strong> Guide water parcels into the Upper Cistern before the countdown ends.</div>
+              </li>
+              <li>
+                <span class="howto-icon" aria-hidden="true">◈</span>
+                <div><strong>Prism Relays:</strong> Click an anchor to place a prism, click to rotate 45°, right-click to remove.</div>
+              </li>
+              <li>
+                <span class="howto-icon" aria-hidden="true">🌫️</span>
+                <div><strong>Fog &amp; Wind Hazards:</strong> Moving sea-fog bands and periodic wind gusts disrupt rising water.</div>
+              </li>
             </ul>
-            <button class="btn btn-ghost btn-back" data-back="home">Back</button>
+            <div class="modal-actions">
+              <button class="btn btn-ghost btn-back" data-back="home">Back</button>
+              <button id="btn-howto-play" class="btn btn-primary">Play Now</button>
+            </div>
           </div>
         </div>
       </div>

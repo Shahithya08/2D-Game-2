@@ -493,6 +493,8 @@
     ui.overlayMenu.classList.remove("hidden");
   });
   ui.btnPlay.addEventListener("click", () => loadLevel(0));
+  const btnHowtoPlay = document.getElementById("btn-howto-play");
+  if (btnHowtoPlay) btnHowtoPlay.addEventListener("click", () => loadLevel(0));
   ui.btnOpenLevels.addEventListener("click", () => showMenuView("levels"));
   ui.btnOpenHowto.addEventListener("click", () => showMenuView("howto"));
   document.querySelectorAll(".btn-back").forEach((btn) => {

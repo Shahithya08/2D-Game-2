@@ -521,13 +521,22 @@ body {
 }
 
 .howto-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
   padding: 0.7rem 0.9rem;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   line-height: 1.45;
   color: var(--text-muted);
+}
+
+.howto-icon {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  flex-shrink: 0;
 }
 
 .howto-list strong {
