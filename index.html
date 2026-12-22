@@ -19,22 +19,27 @@
 
       <div class="hud-stats">
         <div class="stat-pill">
-          <span class="stat-label">Buoys</span>
+          <span class="stat-icon" aria-hidden="true">💧</span>
+          <span class="stat-label">Target</span>
           <span id="stat-buoys" class="stat-value">0 / 2</span>
+          <span class="progress-track" aria-hidden="true"><span id="stat-progress" class="progress-fill"></span></span>
         </div>
         <div class="stat-pill">
+          <span class="stat-icon" aria-hidden="true">◈</span>
           <span class="stat-label">Prisms</span>
           <span id="stat-prisms" class="stat-value">2</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-label">Moves</span>
-          <span id="stat-moves" class="stat-value">0</span>
+          <span class="stat-icon" aria-hidden="true">⏱</span>
+          <span class="stat-label">Time</span>
+          <span id="stat-timer" class="stat-value">00:00</span>
         </div>
       </div>
 
       <div class="hud-actions">
-        <button id="btn-level-select" class="btn btn-ghost" title="Select Level">Levels</button>
-        <button id="btn-reset" class="btn btn-ghost" title="Reset Level">Reset</button>
+        <button id="btn-pause" class="btn btn-ghost" title="Pause Game">⏸ Pause</button>
+        <button id="btn-reset" class="btn btn-ghost" title="Restart Level">↺ Restart</button>
+        <button id="btn-level-select" class="btn btn-ghost" title="Select Level">☰ Levels</button>
       </div>
     </header>
 

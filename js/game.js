@@ -8,13 +8,15 @@
   const ui = {
     levelLabel: document.getElementById("level-label"),
     statBuoys: document.getElementById("stat-buoys"),
+    statProgress: document.getElementById("stat-progress"),
     statPrisms: document.getElementById("stat-prisms"),
-    statMoves: document.getElementById("stat-moves"),
+    statTimer: document.getElementById("stat-timer"),
     overlayMenu: document.getElementById("overlay-menu"),
     overlayWin: document.getElementById("overlay-win"),
     winTitle: document.getElementById("win-title"),
     winStars: document.getElementById("win-stars"),
     winStats: document.getElementById("win-stats"),
+    btnPause: document.getElementById("btn-pause"),
     btnReset: document.getElementById("btn-reset"),
     btnLevelSelect: document.getElementById("btn-level-select"),
     btnReplay: document.getElementById("btn-replay"),
@@ -46,7 +48,16 @@
     beams: [],
     hoverIndex: -1,
     won: false,
+    paused: false,
+    elapsedSec: 0,
   };
+
+  function formatTime(sec) {
+    const s = Math.floor(sec);
+    const mins = String(Math.floor(s / 60)).padStart(2, "0");
+    const secs = String(s % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
 
   function loadLevel(index) {
     const def = window.BEACON_LEVELS[index];
@@ -62,6 +73,9 @@
     state.beams = [];
     state.hoverIndex = -1;
     state.won = false;
+    state.paused = false;
+    state.elapsedSec = 0;
+    ui.btnPause.textContent = "⏸ Pause";
 
     ui.levelLabel.textContent = `Level ${def.id} · ${def.name}`;
     ui.overlayMenu.classList.add("hidden");
@@ -73,9 +87,11 @@
 
   function updateHUD() {
     const litCount = state.buoys.filter((b) => b.lit).length;
+    const total = state.buoys.length || 1;
     ui.statBuoys.textContent = `${litCount} / ${state.buoys.length}`;
+    ui.statProgress.style.width = `${Math.round((litCount / total) * 100)}%`;
     ui.statPrisms.textContent = `${state.prismsLeft}`;
-    ui.statMoves.textContent = `${state.moves}`;
+    ui.statTimer.textContent = formatTime(state.elapsedSec);
   }
 
   /**
@@ -251,6 +267,11 @@
     });
   });
 
+  ui.btnPause.addEventListener("click", () => {
+    if (state.won) return;
+    state.paused = !state.paused;
+    ui.btnPause.textContent = state.paused ? "▶ Resume" : "⏸ Pause";
+  });
   ui.btnReset.addEventListener("click", () => loadLevel(state.levelIndex));
   ui.btnReplay.addEventListener("click", () => loadLevel(state.levelIndex));
   ui.btnLevelSelect.addEventListener("click", () => {
@@ -276,7 +297,15 @@
   showMenuView("home");
   ui.overlayMenu.classList.remove("hidden");
 
+  let lastMs = performance.now();
   function loop(nowMs) {
+    const dt = Math.min(0.1, (nowMs - lastMs) / 1000);
+    lastMs = nowMs;
+    const menuOpen = !ui.overlayMenu.classList.contains("hidden");
+    if (!state.paused && !state.won && !menuOpen) {
+      state.elapsedSec += dt;
+      ui.statTimer.textContent = formatTime(state.elapsedSec);
+    }
     renderer.render(state, nowMs * 0.001);
     requestAnimationFrame(loop);
   }
