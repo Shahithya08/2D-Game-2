@@ -11,6 +11,7 @@
     statProgress: document.getElementById("stat-progress"),
     statPrisms: document.getElementById("stat-prisms"),
     statTimer: document.getElementById("stat-timer"),
+    statScore: document.getElementById("stat-score"),
     overlayMenu: document.getElementById("overlay-menu"),
     overlayWin: document.getElementById("overlay-win"),
     winTitle: document.getElementById("win-title"),
@@ -133,6 +134,13 @@
     updateHUD();
   }
 
+  function computeScore() {
+    const waterPts = state.screw.waterCollected * 100;
+    const tokenPts = state.prismsLeft * 150;
+    const timePts = Math.round(state.remainingSec * 10);
+    return waterPts + tokenPts + timePts;
+  }
+
   function updateHUD() {
     const litCount = state.buoys.filter((b) => b.lit).length;
     const buoyTotal = state.buoys.length || 1;
@@ -144,6 +152,7 @@
     ui.statPrisms.textContent = `${state.prismsLeft}`;
     ui.statTimer.textContent = formatTime(state.remainingSec);
     ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
+    ui.statScore.textContent = `${computeScore()}`;
 
     const def = window.BEACON_LEVELS[state.levelIndex];
     if (ui.tutorialCard && ui.tutorialText && def) {
@@ -258,8 +267,7 @@
     if (levelComplete) {
       state.won = true;
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
-      const timeBonus = Math.max(0, Math.round(500 - state.elapsedSec * 5));
-      const score = 1000 + timeBonus + state.screw.waterCollected * 50;
+      const score = computeScore();
       const hasNext = state.levelIndex < window.BEACON_LEVELS.length - 1;
 
       ui.winTitle.textContent = hasNext ? `Level ${def.id} Complete` : "All Harbors Illuminated!";
@@ -444,6 +452,7 @@
       state.remainingSec = Math.max(0, state.remainingSec - dt);
       ui.statTimer.textContent = formatTime(state.remainingSec);
       ui.statTimer.style.color = state.remainingSec <= 15 ? "#ff8a65" : "";
+      ui.statScore.textContent = `${computeScore()}`;
 
       if (state.remainingSec <= 0) {
         state.failed = true;
