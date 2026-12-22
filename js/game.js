@@ -336,7 +336,6 @@
       saveProgress();
       syncLevelCardsUI();
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
-      const score = computeScore();
       const hasNext = state.levelIndex < window.BEACON_LEVELS.length - 1;
 
       ui.winTitle.textContent = hasNext ? `Level ${def.id} Complete` : "All Harbors Illuminated!";
