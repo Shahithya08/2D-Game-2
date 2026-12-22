@@ -128,14 +128,33 @@ class BeaconRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Rising water pockets inside the screw
-    for (const p of screw.pockets) {
-      const py = yBot - p * len;
-      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
-      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Rising water parcels inside the screw
+    if (screw.parcels) {
+      for (const parcel of screw.parcels) {
+        const py = yBot - parcel.progress * len;
+        const px = x + Math.sin(parcel.progress * Math.PI * 6 - screw.angle) * (tubeW * 0.14);
+        ctx.fillStyle = "rgba(100, 223, 223, 0.85)";
+        ctx.beginPath();
+        ctx.arc(px, py, parcel.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(224, 251, 252, 0.75)";
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.5, parcel.radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Collection splash animations at Upper Cistern
+    if (screw.splashes) {
+      for (const sp of screw.splashes) {
+        const t = sp.age / sp.maxAge;
+        ctx.strokeStyle = `rgba(100, 223, 223, ${(1 - t) * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, yTop, tubeW * 0.45 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // Rotating helical screw blades
@@ -273,14 +292,33 @@ class BeaconRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Rising water pockets inside the screw
-    for (const p of screw.pockets) {
-      const py = yBot - p * len;
-      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
-      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Rising water parcels inside the screw
+    if (screw.parcels) {
+      for (const parcel of screw.parcels) {
+        const py = yBot - parcel.progress * len;
+        const px = x + Math.sin(parcel.progress * Math.PI * 6 - screw.angle) * (tubeW * 0.14);
+        ctx.fillStyle = "rgba(100, 223, 223, 0.85)";
+        ctx.beginPath();
+        ctx.arc(px, py, parcel.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(224, 251, 252, 0.75)";
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.5, parcel.radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Collection splash animations at Upper Cistern
+    if (screw.splashes) {
+      for (const sp of screw.splashes) {
+        const t = sp.age / sp.maxAge;
+        ctx.strokeStyle = `rgba(100, 223, 223, ${(1 - t) * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, yTop, tubeW * 0.45 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // Rotating helical screw blades
@@ -372,14 +410,33 @@ class BeaconRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Rising water pockets inside the screw
-    for (const p of screw.pockets) {
-      const py = yBot - p * len;
-      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
-      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Rising water parcels inside the screw
+    if (screw.parcels) {
+      for (const parcel of screw.parcels) {
+        const py = yBot - parcel.progress * len;
+        const px = x + Math.sin(parcel.progress * Math.PI * 6 - screw.angle) * (tubeW * 0.14);
+        ctx.fillStyle = "rgba(100, 223, 223, 0.85)";
+        ctx.beginPath();
+        ctx.arc(px, py, parcel.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(224, 251, 252, 0.75)";
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.5, parcel.radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Collection splash animations at Upper Cistern
+    if (screw.splashes) {
+      for (const sp of screw.splashes) {
+        const t = sp.age / sp.maxAge;
+        ctx.strokeStyle = `rgba(100, 223, 223, ${(1 - t) * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, yTop, tubeW * 0.45 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // Rotating helical screw blades
@@ -595,14 +652,33 @@ class BeaconRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Rising water pockets inside the screw
-    for (const p of screw.pockets) {
-      const py = yBot - p * len;
-      const alpha = 0.45 + Math.sin(timeSec * 3 + p * 6) * 0.1;
-      ctx.fillStyle = `rgba(100, 223, 223, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(x, py, tubeW * 0.34, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Rising water parcels inside the screw
+    if (screw.parcels) {
+      for (const parcel of screw.parcels) {
+        const py = yBot - parcel.progress * len;
+        const px = x + Math.sin(parcel.progress * Math.PI * 6 - screw.angle) * (tubeW * 0.14);
+        ctx.fillStyle = "rgba(100, 223, 223, 0.85)";
+        ctx.beginPath();
+        ctx.arc(px, py, parcel.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(224, 251, 252, 0.75)";
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.5, parcel.radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Collection splash animations at Upper Cistern
+    if (screw.splashes) {
+      for (const sp of screw.splashes) {
+        const t = sp.age / sp.maxAge;
+        ctx.strokeStyle = `rgba(100, 223, 223, ${(1 - t) * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, yTop, tubeW * 0.45 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // Rotating helical screw blades

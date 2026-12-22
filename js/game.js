@@ -54,7 +54,15 @@
       angle: 0,
       velocity: 0,
       waterLevel: 0.25,
-      pockets: [0.1, 0.35, 0.6, 0.85],
+      waterCollected: 0,
+      waterTarget: 10,
+      parcels: [
+        { progress: 0.08, radius: 5.5 },
+        { progress: 0.34, radius: 5.5 },
+        { progress: 0.62, radius: 5.5 },
+      ],
+      splashes: [],
+      spawnTimer: 0,
       hovered: false,
       dragging: false,
       lastY: 0,
@@ -84,6 +92,9 @@
     state.won = false;
     state.paused = false;
     state.elapsedSec = 0;
+    state.screw.waterCollected = 0;
+    state.screw.waterLevel = 0.2;
+    state.screw.splashes = [];
     ui.btnPause.textContent = "⏸ Pause";
 
     ui.levelLabel.textContent = `Level ${def.id} · ${def.name}`;
@@ -96,9 +107,12 @@
 
   function updateHUD() {
     const litCount = state.buoys.filter((b) => b.lit).length;
-    const total = state.buoys.length || 1;
-    ui.statBuoys.textContent = `${litCount} / ${state.buoys.length}`;
-    ui.statProgress.style.width = `${Math.round((litCount / total) * 100)}%`;
+    const buoyTotal = state.buoys.length || 1;
+    const waterPct = Math.min(1, state.screw.waterCollected / state.screw.waterTarget);
+    const combinedPct = Math.round(((litCount / buoyTotal) * 0.5 + waterPct * 0.5) * 100);
+
+    ui.statBuoys.textContent = `${litCount}/${state.buoys.length} · ${state.screw.waterCollected}/${state.screw.waterTarget}💧`;
+    ui.statProgress.style.width = `${combinedPct}%`;
     ui.statPrisms.textContent = `${state.prismsLeft}`;
     ui.statTimer.textContent = formatTime(state.elapsedSec);
   }
@@ -356,23 +370,43 @@
       state.elapsedSec += dt;
       ui.statTimer.textContent = formatTime(state.elapsedSec);
 
-      // Update Archimedes screw-pump rotation & water-lifting
+      // Update Archimedes screw-pump rotation & water parcels
       const sc = state.screw;
       sc.angle += sc.velocity * dt;
-      sc.velocity *= Math.pow(0.15, dt); // smooth damping
+      sc.velocity *= Math.pow(0.15, dt);
+
       if (Math.abs(sc.velocity) > 0.05) {
-        const lift = sc.velocity * dt * 0.045;
-        sc.pockets = sc.pockets.map((p) => {
-          let next = p + lift;
-          if (next > 1) {
-            next -= 1;
-            sc.waterLevel = Math.min(1, sc.waterLevel + 0.035);
-          } else if (next < 0) {
-            next += 1;
-            sc.waterLevel = Math.max(0.1, sc.waterLevel - 0.02);
+        const lift = sc.velocity * dt * 0.055;
+        for (let i = sc.parcels.length - 1; i >= 0; i--) {
+          const parcel = sc.parcels[i];
+          parcel.progress += lift;
+
+          // Collision with Upper Cistern discharge node
+          if (parcel.progress >= 1.0) {
+            sc.parcels.splice(i, 1);
+            sc.waterCollected = Math.min(sc.waterTarget, sc.waterCollected + 1);
+            sc.waterLevel = Math.min(1, 0.2 + (sc.waterCollected / sc.waterTarget) * 0.8);
+            sc.splashes.push({ age: 0, maxAge: 0.55 });
+            updateHUD();
+          } else if (parcel.progress < 0) {
+            parcel.progress = 0;
           }
-          return next;
-        });
+        }
+
+        // Spawn new water parcel at Lower Reservoir intake when rotating forward
+        sc.spawnTimer += Math.max(0, lift);
+        if (sc.spawnTimer >= 0.26 && sc.parcels.length < 6) {
+          sc.spawnTimer = 0;
+          sc.parcels.push({ progress: 0.02, radius: 5.5 });
+        }
+      }
+
+      // Update collection splash animations
+      for (let i = sc.splashes.length - 1; i >= 0; i--) {
+        sc.splashes[i].age += dt;
+        if (sc.splashes[i].age >= sc.splashes[i].maxAge) {
+          sc.splashes.splice(i, 1);
+        }
       }
     }
     renderer.render(state, nowMs * 0.001);
