@@ -6,7 +6,9 @@
 window.BEACON_LEVELS = [
   {
     id: 1,
-    name: "Harbor Approach",
+    name: "Harbor Approach (Tutorial)",
+    isTutorial: true,
+    waterTarget: 6,
     parMoves: 4,
     prismBudget: 2,
     lighthouse: {
@@ -14,9 +16,7 @@ window.BEACON_LEVELS = [
       y: 0.50,
       angleDeg: 0,
     },
-    shoals: [
-      { x: 0.54, y: 0.50, r: 0.075 },
-    ],
+    shoals: [],
     buoys: [
       { x: 0.54, y: 0.30, label: "North Buoy" },
       { x: 0.64, y: 0.72, label: "Harbor Gate" },

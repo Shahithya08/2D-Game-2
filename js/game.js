@@ -93,6 +93,7 @@
     state.paused = false;
     state.elapsedSec = 0;
     state.screw.waterCollected = 0;
+    state.screw.waterTarget = def.waterTarget || 10;
     state.screw.waterLevel = 0.2;
     state.screw.velocity = 0;
     state.screw.dragging = false;
@@ -118,6 +119,18 @@
     ui.statProgress.style.width = `${combinedPct}%`;
     ui.statPrisms.textContent = `${state.prismsLeft}`;
     ui.statTimer.textContent = formatTime(state.elapsedSec);
+
+    const def = window.BEACON_LEVELS[state.levelIndex];
+    const hintBar = document.getElementById("hint-bar");
+    if (hintBar && def) {
+      if (def.isTutorial && state.screw.waterCollected < state.screw.waterTarget) {
+        hintBar.textContent = `Tutorial: Hold W / D / ↑ / → (or drag the screw-pump) to lift ${state.screw.waterTarget} water parcels.`;
+      } else if (def.isTutorial) {
+        hintBar.textContent = "Great! Now click an empty anchor to place a prism and light all buoys.";
+      } else {
+        hintBar.textContent = "Click an empty anchor to place a prism · Click a prism to rotate · Right-click to remove";
+      }
+    }
   }
 
   /**
@@ -205,7 +218,9 @@
 
   function checkWin() {
     if (state.won) return;
-    if (state.buoys.length > 0 && state.buoys.every((b) => b.lit)) {
+    const buoysLit = state.buoys.length > 0 && state.buoys.every((b) => b.lit);
+    const waterDone = state.screw.waterCollected >= state.screw.waterTarget;
+    if (buoysLit && waterDone) {
       state.won = true;
       const def = window.BEACON_LEVELS[state.levelIndex];
       const stars = state.moves <= def.parMoves ? "★★★" : state.moves <= def.parMoves + 3 ? "★★☆" : "★☆☆";
