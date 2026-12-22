@@ -478,7 +478,8 @@
 
       for (let i = sc.parcels.length - 1; i >= 0; i--) {
         const parcel = sc.parcels[i];
-        parcel.progress += lift + gravity;
+        const windPush = w.phase === "gust" ? -0.035 * dt : 0;
+        parcel.progress += lift + gravity + windPush;
 
         // Check collision with moving sea-fog refraction bands
         const pNormX = 0.11;
