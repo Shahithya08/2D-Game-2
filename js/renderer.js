@@ -56,6 +56,7 @@ class BeaconRenderer {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this._drawOcean(ctx, timeSec);
+    this._drawCoastalEnvironment(ctx, state, timeSec);
     this._drawBeams(ctx, state.beams, timeSec);
     this._drawShoals(ctx, state.shoals, timeSec);
     this._drawAnchors(ctx, state.anchors, state.hoverIndex, timeSec);
@@ -104,6 +105,89 @@ class BeaconRenderer {
       ctx.arc(px, py, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
+
+  _drawCoastalEnvironment(ctx, state, timeSec) {
+    const w = this.width;
+    const h = this.height;
+    ctx.save();
+
+    // Distant headland silhouette along top horizon
+    ctx.fillStyle = "rgba(8, 20, 36, 0.72)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w, h * 0.09);
+    ctx.quadraticCurveTo(w * 0.75, h * 0.05, w * 0.5, h * 0.085);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.12, 0, h * 0.07);
+    ctx.closePath();
+    ctx.fill();
+
+    // Water channels connecting upper cistern and lower reservoir
+    ctx.strokeStyle = "rgba(45, 105, 145, 0.28)";
+    ctx.lineWidth = Math.max(10, this.minDim() * 0.022);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.12, h * 0.22);
+    ctx.lineTo(w * 0.28, h * 0.22);
+    ctx.lineTo(w * 0.28, h * 0.78);
+    ctx.lineTo(w * 0.14, h * 0.78);
+    ctx.stroke();
+
+    // Subtle animated water flow highlight inside channels
+    ctx.strokeStyle = "rgba(100, 223, 223, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 16]);
+    ctx.lineDashOffset = -timeSec * 18;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Coastal stone platforms under lighthouse & anchor zones
+    const lh = this.toPx(state.lighthouse.x, state.lighthouse.y);
+    ctx.fillStyle = "rgba(22, 42, 64, 0.85)";
+    ctx.strokeStyle = "rgba(148, 197, 232, 0.18)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(lh.x - 36, lh.y - 32, 72, 64, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Upper Cistern (top-left elevated basin)
+    const ucX = w * 0.06;
+    const ucY = h * 0.14;
+    const ucW = Math.max(54, w * 0.085);
+    const ucH = Math.max(36, h * 0.08);
+    ctx.fillStyle = "rgba(18, 36, 56, 0.88)";
+    ctx.strokeStyle = "rgba(100, 223, 223, 0.24)";
+    ctx.beginPath();
+    ctx.roundRect(ucX, ucY, ucW, ucH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(100, 223, 223, ${0.18 + Math.sin(timeSec * 2) * 0.04})`;
+    ctx.beginPath();
+    ctx.roundRect(ucX + 5, ucY + 8, ucW - 10, ucH - 13, 5);
+    ctx.fill();
+
+    // Lower Reservoir (bottom-left basin)
+    const lrX = w * 0.05;
+    const lrY = h * 0.74;
+    const lrW = Math.max(76, w * 0.12);
+    const lrH = Math.max(44, h * 0.1);
+    ctx.fillStyle = "rgba(15, 32, 50, 0.9)";
+    ctx.strokeStyle = "rgba(100, 223, 223, 0.22)";
+    ctx.beginPath();
+    ctx.roundRect(lrX, lrY, lrW, lrH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(72, 169, 197, ${0.2 + Math.cos(timeSec * 1.6) * 0.04})`;
+    ctx.beginPath();
+    ctx.roundRect(lrX + 6, lrY + 10, lrW - 12, lrH - 16, 6);
+    ctx.fill();
+
     ctx.restore();
   }
 
